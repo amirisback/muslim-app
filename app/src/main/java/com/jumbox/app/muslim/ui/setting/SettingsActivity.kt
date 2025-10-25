@@ -18,8 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class SettingsActivity : BasePreferenceActivity<PreferenceSettingsBinding>(),
-    PurchasesUpdatedListener {
+class SettingsActivity : BasePreferenceActivity<PreferenceSettingsBinding>(), PurchasesUpdatedListener {
 
     private lateinit var billingClient: BillingClient
 
@@ -111,11 +110,6 @@ class SettingsActivity : BasePreferenceActivity<PreferenceSettingsBinding>(),
         val consumeResult = withContext(Dispatchers.IO) {
             billingClient.consumePurchase(consumeParams)
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        initData(null)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

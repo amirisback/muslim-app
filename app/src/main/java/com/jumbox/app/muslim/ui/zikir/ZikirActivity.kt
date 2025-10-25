@@ -1,5 +1,6 @@
 package com.jumbox.app.muslim.ui.zikir
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -12,24 +13,24 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.MenuItem
+import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.databinding.DataBindingUtil
-import com.google.android.gms.ads.AdRequest
 import com.jumbox.app.muslim.R
+import com.jumbox.app.muslim.base.BaseActivity
 import com.jumbox.app.muslim.data.pref.Preference
 import com.jumbox.app.muslim.databinding.ActivityZikirBinding
 import com.jumbox.app.muslim.receiver.ReminderReceiver
-import dagger.android.support.DaggerAppCompatActivity
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-
-class ZikirActivity : DaggerAppCompatActivity() {
+@AndroidEntryPoint
+class ZikirActivity : BaseActivity<ActivityZikirBinding>() {
 
     companion object {
         const val CHANNEL_ID = "channel_02"
@@ -40,7 +41,7 @@ class ZikirActivity : DaggerAppCompatActivity() {
 
     @Inject
     lateinit var preference: Preference
-    lateinit var binding: ActivityZikirBinding
+
     private val fragmentBottomSheetInput: FragmentBottomSheetInput by lazy { FragmentBottomSheetInput(maxCounter.toString()) {
         maxCounter = it.toInt()
         preference.tasbihMaxCounter = maxCounter
@@ -51,9 +52,12 @@ class ZikirActivity : DaggerAppCompatActivity() {
     private var isReverse = false
     private var isVibrate = false
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_zikir)
+    override fun setupViewBinding(): ActivityZikirBinding {
+        return ActivityZikirBinding.inflate(layoutInflater)
+    }
+
+    override fun initView() {
+        super.initView()
         setSupportActionBar(binding.toolbar)
         supportActionBar?.let {
             it.setDisplayHomeAsUpEnabled(true)
@@ -105,7 +109,20 @@ class ZikirActivity : DaggerAppCompatActivity() {
             preference.tasbihVibrate = isVibrate
         }
 
-        initData()
+    }
+
+    override fun initData(savedInstanceState: Bundle?) {
+        isVibrate = preference.tasbihVibrate
+        isReverse = preference.tasbihReverse
+        maxCounter = preference.tasbihMaxCounter
+
+        binding.btnReverse.imageTintList = if (isReverse)
+            ColorStateList.valueOf(Color.BLACK)
+        else ColorStateList.valueOf(ResourcesCompat.getColor(resources, R.color.grey, theme))
+
+        binding.btnVibrate.imageTintList = if (isVibrate)
+            ColorStateList.valueOf(Color.BLACK)
+        else ColorStateList.valueOf(ResourcesCompat.getColor(resources, R.color.grey, theme))
         handleIntent(intent)
     }
 
@@ -118,20 +135,6 @@ class ZikirActivity : DaggerAppCompatActivity() {
                 if (isVibrate) vibrate()
             }
         }
-    }
-
-    fun initData() {
-        isVibrate = preference.tasbihVibrate
-        isReverse = preference.tasbihReverse
-        maxCounter = preference.tasbihMaxCounter
-
-        binding.btnReverse.imageTintList = if (isReverse)
-            ColorStateList.valueOf(Color.BLACK)
-        else ColorStateList.valueOf(ResourcesCompat.getColor(resources, R.color.grey, theme))
-
-        binding.btnVibrate.imageTintList = if (isVibrate)
-            ColorStateList.valueOf(Color.BLACK)
-        else ColorStateList.valueOf(ResourcesCompat.getColor(resources, R.color.grey, theme))
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -173,11 +176,13 @@ class ZikirActivity : DaggerAppCompatActivity() {
         }
     }
 
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     override fun onStop() {
         super.onStop()
         if (currentCounter > 0) notification()
     }
 
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     private fun notification() {
         val message = getString(R.string.notification_tashbih, currentCounter.toString())
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)

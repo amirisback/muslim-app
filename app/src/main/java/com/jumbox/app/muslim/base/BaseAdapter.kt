@@ -1,9 +1,9 @@
 package com.jumbox.app.muslim.base
 
 import android.view.ViewGroup
-import androidx.databinding.ViewDataBinding
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewbinding.ViewBinding
 
 /**
  * Created by Jumadi Janjaya date on 19/07/2020.
@@ -12,22 +12,21 @@ import androidx.recyclerview.widget.RecyclerView
  **/
 
 @Suppress("UNCHECKED_CAST")
-abstract class BaseAdapter<T , VH : ViewDataBinding> : RecyclerView.Adapter<DataBoundViewHolder<VH>>() {
+abstract class BaseAdapter<T , VB : ViewBinding> : RecyclerView.Adapter<DataBoundViewHolder<VB>>() {
 
     val currentList = ArrayList<T>()
     private val fullList = ArrayList<T>()
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataBoundViewHolder<VH> {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataBoundViewHolder<VB> {
         val binding = createBinding(parent, viewType)
         return DataBoundViewHolder(binding)
     }
 
-    protected abstract fun createBinding(parent: ViewGroup, viewType: Int): VH
+    protected abstract fun createBinding(parent: ViewGroup, viewType: Int): VB
 
-    override fun onBindViewHolder(holder: DataBoundViewHolder<VH>, position: Int) {
+    override fun onBindViewHolder(holder: DataBoundViewHolder<VB>, position: Int) {
         bindHolder(holder, position)
         bind(holder.binding, getItem(position))
-        holder.binding.executePendingBindings()
     }
 
     override fun getItemCount(): Int = currentList.size
@@ -82,8 +81,8 @@ abstract class BaseAdapter<T , VH : ViewDataBinding> : RecyclerView.Adapter<Data
         notifyDataSetChanged()
     }
 
-    protected abstract fun bind(binding: VH, item: T?)
-    open fun bindHolder(holder: DataBoundViewHolder<VH>, position: Int) {}
+    protected abstract fun bind(binding: VB, item: T?)
+    open fun bindHolder(holder: DataBoundViewHolder<VB>, position: Int) {}
 
 
 }

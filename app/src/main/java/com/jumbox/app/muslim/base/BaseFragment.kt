@@ -5,16 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.annotation.LayoutRes
-import androidx.databinding.DataBindingUtil
-import androidx.databinding.ViewDataBinding
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.Fragment
+import androidx.viewbinding.ViewBinding
 import com.google.android.material.snackbar.Snackbar
-import com.jumbox.app.muslim.di.ViewModelFactory
-import dagger.android.support.DaggerFragment
-import javax.inject.Inject
-import kotlin.reflect.KClass
 
 /**
  * Created by Jumadi Janjaya date on 19/07/2020.
@@ -22,17 +15,13 @@ import kotlin.reflect.KClass
  * Copyright (c) Jumbox. All rights reserved.
  **/
 
-abstract class BaseFragment<VH : ViewDataBinding, VM: ViewModel> : DaggerFragment(){
+abstract class BaseFragment<VB : ViewBinding> : Fragment(){
 
-    lateinit var binding: VH
+    private var _binding: VB? = null
 
-    @Inject
-    lateinit var factory: ViewModelFactory
-    protected val viewModel: VM by lazy { ViewModelProvider(this, factory).get(getViewModelClass().java) }
+    protected val binding: VB get() = _binding!!
 
-    @LayoutRes
-    abstract fun getLayoutId(): Int
-    abstract fun getViewModelClass(): KClass<VM>
+    abstract fun setupViewBinding(inflater: LayoutInflater, container: ViewGroup?): VB
 
     abstract fun initView()
     abstract fun initData(savedInstanceState: Bundle?)
@@ -41,7 +30,7 @@ abstract class BaseFragment<VH : ViewDataBinding, VM: ViewModel> : DaggerFragmen
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        binding = DataBindingUtil.inflate(inflater, getLayoutId(), container, false)
+        _binding  = setupViewBinding(inflater, container)
         return binding.root
     }
 
@@ -52,13 +41,15 @@ abstract class BaseFragment<VH : ViewDataBinding, VM: ViewModel> : DaggerFragmen
         initData(savedInstanceState)
     }
 
-    open fun handleArguments(bundle: Bundle?) {
+    override fun onDestroy() {
+        super.onDestroy()
+        _binding = null
     }
+
+    open fun handleArguments(bundle: Bundle?) {}
 
     fun createToast(text: String) : Toast = Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT)
+
     fun createSnackBar(text: String) : Snackbar = Snackbar.make(binding.root, text, Snackbar.LENGTH_SHORT)
 
-    protected fun <VM : ViewModel> viewModel(viewModel : KClass<VM>): Lazy<VM> {
-        return lazy { ViewModelProvider(this, factory).get(viewModel.java) }
-    }
 }

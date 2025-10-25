@@ -10,21 +10,13 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.view.WindowInsets
-import android.view.WindowManager
 import android.widget.Toast
-import androidx.annotation.LayoutRes
-import androidx.databinding.DataBindingUtil
-import androidx.databinding.ViewDataBinding
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import androidx.appcompat.app.AppCompatActivity
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.viewbinding.ViewBinding
 import com.google.android.material.snackbar.Snackbar
-import com.jumbox.app.muslim.di.ViewModelFactory
 import com.jumbox.app.muslim.receiver.ReminderReceiver.Companion.ACTION_REMINDER
 import com.jumbox.app.muslim.ui.prayer.AdzanDialogFragment
-import dagger.android.support.DaggerAppCompatActivity
-import javax.inject.Inject
-import kotlin.reflect.KClass
 
 /**
  * Created by Jumadi Janjaya date on 19/07/2020.
@@ -32,17 +24,17 @@ import kotlin.reflect.KClass
  * Copyright (c) Jumbox. All rights reserved.
  **/
 
-abstract class BaseActivity<VH : ViewDataBinding, VM: ViewModel> : DaggerAppCompatActivity() {
+abstract class BaseActivity<VB: ViewBinding> : AppCompatActivity() {
 
     companion object{
         const val EXTRA_PRAYER_NOW = "extra_prayer_now"
     }
 
-    lateinit var binding: VH
+    protected val binding: VB by lazy {
+        setupViewBinding()
+    }
 
-    @Inject
-    lateinit var factory: ViewModelFactory
-    protected val viewModel: VM by lazy { ViewModelProvider(this, factory).get(getViewModelClass().java) }
+    abstract fun setupViewBinding(): VB
 
     private val broadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent) {
@@ -58,21 +50,13 @@ abstract class BaseActivity<VH : ViewDataBinding, VM: ViewModel> : DaggerAppComp
             }
         }
     }
-    @LayoutRes
-    abstract fun getLayoutId(): Int
-    abstract fun getViewModelClass(): KClass<VM>
 
-    protected open fun initView() {}
     abstract fun initData(savedInstanceState: Bundle?)
-    protected open fun initView(savedInstanceState: Bundle?) {
-
-    }
+    protected open fun initView(savedInstanceState: Bundle?) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = DataBindingUtil.setContentView(this, getLayoutId())
-
-        initView()
+        setContentView(binding.root)
         initView(savedInstanceState)
         chekOrientation(resources.configuration)
     }
@@ -134,10 +118,6 @@ abstract class BaseActivity<VH : ViewDataBinding, VM: ViewModel> : DaggerAppComp
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         handleIntent(intent)
-    }
-
-    protected fun <VM : ViewModel> viewModel(viewModel : KClass<VM>): Lazy<VM> {
-        return lazy { ViewModelProvider(this, factory).get(viewModel.java) }
     }
 
 }

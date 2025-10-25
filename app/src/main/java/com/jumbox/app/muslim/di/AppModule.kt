@@ -19,7 +19,7 @@ import javax.inject.Singleton
  * Copyright (c) Jumbox. All rights reserved.
  **/
 
-@Module(includes = [ViewModelModule::class])
+@Module()
 class AppModule {
 
     @Singleton

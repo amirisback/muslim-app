@@ -5,6 +5,7 @@ import com.jumbox.app.muslim.data.Repository
 import com.jumbox.app.muslim.vo.NameAllah
 import com.jumbox.app.muslim.vo.Prayer
 import com.jumbox.app.muslim.vo.Suggestion
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -13,6 +14,8 @@ import javax.inject.Inject
  * Bengkulu, Indonesia.
  * Copyright (c) Jumbox. All rights reserved.
  **/
+
+@HiltViewModel
 class MainViewModel  @Inject constructor(private val repository: Repository) : ViewModel() {
 
     val responseRegions: LiveData<List<Suggestion>> = repository.region()

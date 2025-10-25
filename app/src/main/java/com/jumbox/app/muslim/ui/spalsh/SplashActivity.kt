@@ -5,22 +5,20 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.util.Log
-import androidx.databinding.DataBindingUtil
-import com.jumbox.app.muslim.R
+import com.jumbox.app.muslim.base.BaseActivity
 import com.jumbox.app.muslim.data.pref.Preference
 import com.jumbox.app.muslim.databinding.ActivitySplashBinding
 import com.jumbox.app.muslim.receiver.ReminderReceiver
 import com.jumbox.app.muslim.ui.main.MainActivity
-import com.jumbox.app.muslim.vo.Status.*
-import dagger.android.support.DaggerAppCompatActivity
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @SuppressLint("CustomSplashScreen")
-class SplashActivity : DaggerAppCompatActivity() {
+@AndroidEntryPoint
+class SplashActivity : BaseActivity<ActivitySplashBinding>() {
 
     @Inject
     lateinit var preference: Preference
-    lateinit var binding: ActivitySplashBinding
 
     private val countDownTimer = object : CountDownTimer(5000, 1000L) {
 
@@ -38,11 +36,14 @@ class SplashActivity : DaggerAppCompatActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_splash)
+    override fun setupViewBinding(): ActivitySplashBinding {
+        return ActivitySplashBinding.inflate(layoutInflater)
+    }
+
+    override fun initData(savedInstanceState: Bundle?) {
         Log.d("SplashActivity", "isReminder ${ReminderReceiver.isReminder(this)}")
         if (!ReminderReceiver.isReminder(this)) ReminderReceiver.updateAlarm(this)
         countDownTimer.start()
     }
+
 }

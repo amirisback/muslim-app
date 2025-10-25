@@ -4,7 +4,8 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.graphics.Rect
 import android.os.Bundle
-import android.view.*
+import android.view.Menu
+import android.view.MenuItem
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.animation.doOnEnd
@@ -16,7 +17,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.jumbox.app.muslim.R
 import com.jumbox.app.muslim.base.BaseActivity
 import com.jumbox.app.muslim.databinding.ActivityCalendarBinding
-import com.jumbox.app.muslim.ui.main.MainViewModel
 import com.jumbox.app.muslim.utils.DateHijri
 import com.jumbox.app.muslim.utils.dpToPx
 import com.jumbox.app.muslim.utils.setTextColorRes
@@ -24,16 +24,20 @@ import com.jumbox.app.muslim.vo.HighlightDay
 import com.kizitonwose.calendarview.model.InDateStyle
 import com.kizitonwose.calendarview.utils.next
 import com.kizitonwose.calendarview.utils.yearMonth
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import java.time.*
+import dagger.hilt.android.AndroidEntryPoint
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
-class CalendarActivity : BaseActivity<ActivityCalendarBinding, MainViewModel>() {
+@AndroidEntryPoint
+class CalendarActivity : BaseActivity<ActivityCalendarBinding>() {
 
     private val highlightDayAdapter: HighlightDayAdapter by lazy { HighlightDayAdapter() }
     private lateinit var dayBinderAdapter:  DayBinderAdapter
@@ -56,9 +60,9 @@ class CalendarActivity : BaseActivity<ActivityCalendarBinding, MainViewModel>() 
     private var switchModeView: ImageView? = null
     private val monthTitleFormatter = DateTimeFormatter.ofPattern("MMMM")
 
-    override fun getLayoutId() = R.layout.activity_calendar
-
-    override fun getViewModelClass() = MainViewModel::class
+    override fun setupViewBinding(): ActivityCalendarBinding {
+        return ActivityCalendarBinding.inflate(layoutInflater)
+    }
 
     override fun initView() {
         setSupportActionBar(binding.toolbar)

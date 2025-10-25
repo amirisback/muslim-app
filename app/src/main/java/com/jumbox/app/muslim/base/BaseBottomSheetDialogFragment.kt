@@ -6,57 +6,50 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.annotation.LayoutRes
-import androidx.databinding.DataBindingUtil
-import androidx.databinding.ViewDataBinding
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.jumbox.app.muslim.di.ViewModelFactory
-import dagger.android.support.AndroidSupportInjection
-import javax.inject.Inject
-import kotlin.reflect.KClass
 
 /**
  * Created by Jumadi Janjaya date on 08/11/2020.
  * Bengkulu, Indonesia.
  * Copyright (c) Jumbox. All rights reserved.
  **/
-abstract class BaseBottomSheetDialogFragment<VH : ViewDataBinding> : BottomSheetDialogFragment() {
+abstract class BaseBottomSheetDialogFragment<VB : ViewBinding> : BottomSheetDialogFragment() {
 
-    lateinit var binding: VH
-    @Inject
-    lateinit var factory: ViewModelFactory
+    private var _binding: VB? = null
 
-    @LayoutRes
-    abstract fun getLayoutId(): Int
+    protected val binding: VB get() = _binding!!
+
+    abstract fun setupViewBinding(inflater: LayoutInflater, container: ViewGroup?): VB
 
     abstract fun initView()
     abstract fun initData(savedInstanceState: Bundle?)
 
     override fun onAttach(context: Context) {
-        AndroidSupportInjection.inject(this)
         super.onAttach(context)
     }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
-        binding = DataBindingUtil.inflate(inflater, getLayoutId(), container, false)
+        _binding = setupViewBinding(inflater, container)
         return binding.root
     }
 
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         initView()
         initData(savedInstanceState)
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        // Hapus binding agar tidak memory leak
+        _binding = null
+    }
+
     fun createToast(text: String) : Toast = Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT)
 
-    protected fun <VM : ViewModel> viewModel(viewModel : KClass<VM>): Lazy<VM> {
-        return lazy { ViewModelProvider(this, factory).get(viewModel.java) }
-    }
 }

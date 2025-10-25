@@ -5,18 +5,19 @@ import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.view.MenuItem
-import androidx.appcompat.app.AppCompatActivity
-import androidx.databinding.DataBindingUtil
-import com.jumbox.app.muslim.R
+import com.jumbox.app.muslim.base.BaseActivity
 import com.jumbox.app.muslim.databinding.ActivityAboutBinding
+import dagger.hilt.android.AndroidEntryPoint
 
-class AboutActivity : AppCompatActivity() {
+@AndroidEntryPoint
+class AboutActivity : BaseActivity<ActivityAboutBinding>() {
 
-    lateinit var binding: ActivityAboutBinding
+    override fun setupViewBinding(): ActivityAboutBinding {
+        return ActivityAboutBinding.inflate(layoutInflater)
+    }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_about)
+    override fun initView() {
+        super.initView()
         setSupportActionBar(binding.toolbar)
         supportActionBar?.let {
             it.setDisplayHomeAsUpEnabled(true)
@@ -32,6 +33,8 @@ class AboutActivity : AppCompatActivity() {
             }
         }
     }
+
+    override fun initData(savedInstanceState: Bundle?) {}
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when(item.itemId) {

@@ -1,7 +1,8 @@
 package com.jumbox.app.muslim.ui.zikir
 
 import android.os.Bundle
-import com.jumbox.app.muslim.R
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import com.jumbox.app.muslim.base.BaseBottomSheetDialogFragment
 import com.jumbox.app.muslim.databinding.FragmentBottomSheetInputBinding
 
@@ -10,8 +11,18 @@ import com.jumbox.app.muslim.databinding.FragmentBottomSheetInputBinding
  * Bengkulu, Indonesia.
  * Copyright (c) Jumbox. All rights reserved.
  **/
-class FragmentBottomSheetInput(private val value: String, private val callback: (value: String) -> Unit) : BaseBottomSheetDialogFragment<FragmentBottomSheetInputBinding>() {
-    override fun getLayoutId() = R.layout.fragment_bottom_sheet_input
+
+class FragmentBottomSheetInput(
+    private val value: String,
+    private val callback: (value: String) -> Unit
+) : BaseBottomSheetDialogFragment<FragmentBottomSheetInputBinding>() {
+
+    override fun setupViewBinding(
+        inflater: LayoutInflater,
+        container: ViewGroup?
+    ): FragmentBottomSheetInputBinding {
+        return FragmentBottomSheetInputBinding.inflate(inflater, container, false)
+    }
 
     override fun initView() {
         binding.textInputLayout.editText!!.setText(value)

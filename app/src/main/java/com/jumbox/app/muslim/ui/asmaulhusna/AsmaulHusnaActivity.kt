@@ -15,20 +15,20 @@ import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
 import androidx.core.content.FileProvider
 import androidx.core.graphics.applyCanvas
-import com.jumbox.app.muslim.BuildConfig
 import com.jumbox.app.muslim.R
 import com.jumbox.app.muslim.base.BaseActivity
 import com.jumbox.app.muslim.databinding.ActivityAsmaulHusnaBinding
-import com.jumbox.app.muslim.ui.main.MainViewModel
 import com.wajahatkarim3.easyflipview.EasyFlipView
 import com.yuyakaido.android.cardstackview.*
+import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
 
 
-class AsmaulHusnaActivity : BaseActivity<ActivityAsmaulHusnaBinding, MainViewModel>() {
+@AndroidEntryPoint
+class AsmaulHusnaActivity : BaseActivity<ActivityAsmaulHusnaBinding>() {
 
     private val stackCardAdapter: StackCardAdapter by lazy { StackCardAdapter() }
     private val manager by lazy { CardStackLayoutManager(this) }
@@ -39,9 +39,7 @@ class AsmaulHusnaActivity : BaseActivity<ActivityAsmaulHusnaBinding, MainViewMod
     private var starPlay = false
     private val handler = Handler(Looper.getMainLooper())
 
-    override fun getLayoutId() = R.layout.activity_asmaul_husna
 
-    override fun getViewModelClass() = MainViewModel::class
 
     private fun loadAsmaulHusna(): MediaPlayer = MediaPlayer.create(this, R.raw.asmaulhusna_hijjaz).apply {
         try {
@@ -51,6 +49,10 @@ class AsmaulHusnaActivity : BaseActivity<ActivityAsmaulHusnaBinding, MainViewMod
         } catch (e: IOException) {
             e.printStackTrace()
         }
+    }
+
+    override fun setupViewBinding(): ActivityAsmaulHusnaBinding {
+        return ActivityAsmaulHusnaBinding.inflate(layoutInflater)
     }
 
     override fun initView() {

@@ -1,8 +1,8 @@
 package com.jumbox.app.muslim.base
 
 import android.view.View
-import androidx.databinding.ViewDataBinding
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewbinding.ViewBinding
 
 /**
  * Created by Jumadi Janjaya date on 19/07/2020.
@@ -10,4 +10,6 @@ import androidx.recyclerview.widget.RecyclerView
  * Copyright (c) Jumbox. All rights reserved.
  **/
 
-class DataBoundViewHolder<out T : ViewDataBinding> constructor(val binding: T, defaultView: View? = null) : RecyclerView.ViewHolder(defaultView?: binding.root)
+class DataBoundViewHolder<out T : ViewBinding>(
+    val binding: T, defaultView: View? = null
+) : RecyclerView.ViewHolder(defaultView?: binding.root)

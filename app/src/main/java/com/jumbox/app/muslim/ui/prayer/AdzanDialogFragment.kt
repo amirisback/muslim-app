@@ -24,7 +24,6 @@ import com.jumbox.app.muslim.R
 import com.jumbox.app.muslim.binding.Binding
 import com.jumbox.app.muslim.data.pref.Preference
 import com.jumbox.app.muslim.databinding.FragmentDialogAdzanBinding
-import com.jumbox.app.muslim.di.ViewModelFactory
 import com.jumbox.app.muslim.ui.main.MainViewModel
 import com.jumbox.app.muslim.utils.isNight
 import com.jumbox.app.muslim.utils.nameResource
